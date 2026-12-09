@@ -297,8 +297,8 @@ while (1)
                 previous_enable_state = gimbal_enabled;
             }
 
-//            if (gimbal_enabled)
-//            {
+            if (gimbal_enabled)
+            {
                 error = -gyro_z_filtered;
 
                 pid_output = PID_Update(
@@ -308,7 +308,7 @@ while (1)
                 );
 
                 Gimbal_Control(pid_output);
-//            }
+            }
         }
     }
 
