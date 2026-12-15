@@ -1,496 +1,180 @@
-# 🎥 STM32-Based Camera Gimbal Controller
-
 <div align="center">
 
-![Header](https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=200&section=header&text=Camera%20Gimbal&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=STM32%20%7C%20MPU6050%20%7C%20Kalman%20Filter%20%7C%20Servo%20Control&descAlignY=60&descSize=17)
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=200&section=header&text=Wireless%20Camera%20Gimbal&fontSize=46&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=STM32%20%C2%B7%20MPU6050%20%C2%B7%20ESP32-CAM&descSize=18&descAlignY=60" alt="Wireless Camera Gimbal banner"/>
 
-[![Platform](https://img.shields.io/badge/Platform-STM32-blue?style=for-the-badge&logo=stmicroelectronics)](https://www.st.com/)
-[![Language](https://img.shields.io/badge/Language-C-00599C?style=for-the-badge&logo=c)](https://en.wikipedia.org/wiki/C_(programming_language))
-[![Sensor](https://img.shields.io/badge/IMU-MPU6050-orange?style=for-the-badge)](https://invensense.tdk.com/products/motion-tracking/6-axis/mpu-6050/)
-[![MATLAB](https://img.shields.io/badge/Analysis-MATLAB-red?style=for-the-badge&logo=mathworks)](https://www.mathworks.com/)
+<a href="https://git.io/typing-svg">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1000&color=36BCF7&center=true&vCenter=true&width=640&lines=Real-time+gyroscopic+stabilization;Kalman+filter+%2B+PID+control+on+STM32;Wi-Fi+monitoring+through+ESP32-CAM;Next%3A+custom+brushless+gimbal" alt="Typing animation"/>
+</a>
 
-**Real-time camera stabilization using embedded control systems and inertial sensing.**
+<br/>
+
+![STM32](https://img.shields.io/badge/MCU-STM32F103C8T6-03234B?style=for-the-badge&logo=stmicroelectronics&logoColor=white)
+![ESP32](https://img.shields.io/badge/Wireless-ESP32--CAM-E7352C?style=for-the-badge&logo=espressif&logoColor=white)
+![Language](https://img.shields.io/badge/Language-Embedded%20C-00599C?style=for-the-badge&logo=c&logoColor=white)
+![Status](https://img.shields.io/badge/Phase%201-Complete-2ea44f?style=for-the-badge)
+![Next](https://img.shields.io/badge/Phase%202-In%20Progress-f39c12?style=for-the-badge)
 
 </div>
 
 ---
 
-## 📑 Table of Contents
+<div align="center">
 
-- [Overview](#-overview)
-- [Project Objectives](#-project-objectives)
-- [System Architecture](#-system-architecture)
-- [Hardware Components](#-hardware-components)
-- [Software & Development Tools](#-software--development-tools)
-- [How It Works](#-how-it-works)
-- [STM32 Firmware](#-stm32-firmware)
-- [MATLAB Development](#-matlab-development)
-- [Hardware Connections](#-hardware-connections)
-- [Getting Started](#-getting-started)
-- [Development Roadmap](#-development-roadmap)
-- [Author](#-author)
+<!-- Replace with your own prototype photo (see assets/ folder) -->
+<img src="image/prototype.png" alt="Gimbal prototype" width="620"/>
+
+<sub><i>Phase 1 prototype: single-axis yaw stabilization with an MG90S servo.</i></sub>
+
+</div>
 
 ---
 
-## 🎯 Overview
+## Overview
 
-This project focuses on developing an embedded camera gimbal controller based on an **STM32 microcontroller** and an **MPU6050 inertial measurement unit (IMU)**.
+A compact wireless camera stabilization system built around an **STM32** microcontroller, an **MPU6050** gyroscope, an **ESP32-CAM**, and servo-based actuation.
 
-The main objective is to compensate for unwanted rotational movements of a quadcopter and keep the camera orientation as stable as possible.
+The first prototype is a **single-axis (yaw) stabilizer**. The MPU6050 measures angular velocity, the STM32 filters it with a **Kalman filter** and feeds a **PID controller** that drives the servo to cancel rotational disturbances. The ESP32-CAM adds Wi-Fi and a browser-based dashboard, so the system can be monitored and controlled with no laptop and no cable.
 
-The system measures angular motion using the gyroscope, estimates the camera platform's orientation through sensor processing, and generates PWM signals to control servo motors.
+## Features
 
-The development follows a modular approach, separating sensor interfacing, signal processing, angle estimation, and motor control into independent software components.
+| | Feature | Description |
+|---|---|---|
+| 🎯 | **Gyroscopic stabilization** | Real-time angular velocity measurement and disturbance compensation |
+| 🧠 | **Sensor processing** | Bias calibration, Kalman filtering, noise reduction |
+| 🔁 | **PID control** | Closed-loop servo stabilization |
+| 📡 | **Wireless connectivity** | Wi-Fi through ESP32-CAM |
+| 🖥️ | **Web interface** | Browser dashboard for control and monitoring |
+| 📈 | **Live gyro monitoring** | Real-time visualization of gyroscope data |
+| 📷 | **Camera interface** | Image capture via ESP32-CAM |
+| 🔌 | **Remote control** | Enable / disable stabilization wirelessly |
+| 🔗 | **UART link** | Data exchange between ESP32-CAM and STM32 |
+| 🔋 | **Standalone** | Runs from a power source, no PC required |
 
-The project is being developed in multiple stages, starting with a single-axis stabilization prototype and progressing toward a fully functional three-axis gimbal.
+## Hardware
 
-## 🚀 Project Objectives
+| Component | Function |
+|---|---|
+| **STM32F103C8T6** | Main control unit |
+| **MPU6050** | Gyroscope and motion sensing |
+| **ESP32-CAM** | Wireless communication and camera interface |
+| **MG90S servo** | Single-axis mechanical actuation |
+| **Power supply** | Standalone operation |
 
-The main engineering goals are:
+## System Architecture
 
-- Develop a reusable MPU6050 driver using STM32 HAL and I2C.
-- Acquire and process real-time inertial sensor data.
-- Implement a Kalman filter in C for embedded angle estimation.
-- Develop modular PWM-based servo control libraries.
-- Design a feedback control system for camera stabilization.
-- Use MATLAB for sensor visualization, data acquisition, and algorithm validation.
-- Build a scalable firmware architecture for multi-axis stabilization.
-
-## 🏗️ System Architecture
-
-The system follows a modular signal-processing and control architecture.
-
-```text
-       Physical Motion
-       (Drone Rotation)
-              |
-              v
-       +--------------+
-       |   MPU6050    |
-       | Gyro + Accel |
-       +--------------+
-              |
-           I2C Bus
-              |
-              v
-       +--------------+
-       |    STM32     |
-       | Microcontroller
-       +--------------+
-              |
-              v
-       +--------------+
-       | Kalman Filter|
-       | Angle Estimation
-       +--------------+
-              |
-              v
-       +--------------+
-       | Control Loop |
-       | PID / Control|
-       +--------------+
-              |
-              v
-       +--------------+
-       | Servo Driver |
-       | PWM Generation
-       +--------------+
-              |
-              v
-       +--------------+
-       | Camera Mount |
-       +--------------+
-
-       UART <----> MATLAB
-              |
-       Data Logging
-       Visualization
-       Filter Analysis
+```mermaid
+flowchart TD
+    A[Browser / Web UI] <-->|Wi-Fi| B[ESP32-CAM]
+    B <-->|UART| C[STM32F103]
+    D[MPU6050 Gyroscope] -->|I2C| C
+    C --> E[Bias Calibration]
+    E --> F[Kalman Filter]
+    F --> G[PID Controller]
+    G -->|PWM| H[MG90S Servo]
+    H --> I[Camera Platform]
+    I -. motion .-> D
 ```
 
-### Main Software Modules
+### Control loop
 
-| Module | Responsibility |
-|---|---|
-| MPU6050 Driver | Sensor communication and raw data acquisition |
-| Kalman Filter | Sensor processing and angle estimation |
-| Servo Driver | PWM generation and servo positioning |
-| Control System | Stabilization and correction calculations |
-| MATLAB Tools | Data acquisition, visualization and algorithm testing |
+```mermaid
+flowchart LR
+    S[Setpoint] --> SUM((Σ))
+    SUM -->|error| PID[PID]
+    PID -->|PWM| SERVO[Servo]
+    SERVO --> PLANT[Camera platform]
+    PLANT --> GYRO[MPU6050]
+    GYRO --> KF[Kalman filter]
+    KF -->|feedback| SUM
+```
 
-The architecture is designed to keep hardware drivers independent from estimation and control algorithms.
+## Software & Technologies
 
----
+![Embedded C](https://img.shields.io/badge/Embedded%20C-00599C?style=flat-square&logo=c&logoColor=white)
+![STM32 HAL](https://img.shields.io/badge/STM32%20HAL-03234B?style=flat-square)
+![CubeMX](https://img.shields.io/badge/STM32CubeMX-03234B?style=flat-square)
+![Keil](https://img.shields.io/badge/Keil%20MDK-2C2C2C?style=flat-square)
+![I2C](https://img.shields.io/badge/I2C-555?style=flat-square)
+![UART](https://img.shields.io/badge/UART-555?style=flat-square)
+![PWM](https://img.shields.io/badge/PWM-555?style=flat-square)
+![Kalman](https://img.shields.io/badge/Kalman%20Filter-8e44ad?style=flat-square)
+![PID](https://img.shields.io/badge/PID-8e44ad?style=flat-square)
+![Wi-Fi](https://img.shields.io/badge/ESP32%20Wi--Fi-E7352C?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 
-## 🔧 Hardware Components
-
-| Component | Description |
-|---|---|
-| STM32F103C8T6 | Main microcontroller (Blue Pill) |
-| MPU6050 | 6-axis gyroscope and accelerometer |
-| MG90S | Micro servo motor for mechanical stabilization |
-| External Power Supply | Dedicated servo power source |
-| Quadcopter | Target platform |
-
-### Development Hardware
-
-- STM32 Blue Pill development board
-- MPU6050 IMU module
-- MG90S servo motor
-- USB-to-TTL converter
-- ST-Link programmer
-
-**Important:** Servo motors should be powered from an appropriate external supply. The servo supply and STM32 must share a common ground.
-
----
-
-## 💻 Software & Development Tools
-
-| Tool | Application |
-|---|---|
-| STM32CubeMX | Peripheral configuration and initialization |
-| Keil µVision | Embedded C development and debugging |
-| STM32 HAL | Hardware abstraction layer |
-| MATLAB | Sensor data analysis and filter development |
-| Git & GitHub | Version control and project documentation |
-
----
-
-## 🧠 How It Works
-
-The stabilization process consists of three main stages.
-
-### 1. Inertial Sensing
-
-The MPU6050 provides two types of measurements:
-
-**Gyroscope**
-- Measures angular velocity.
-- Provides fast and responsive motion measurements.
-- Angular integration introduces accumulated drift over time.
-
-**Accelerometer**
-- Measures linear acceleration, including gravity.
-- Can estimate tilt angles relative to gravity.
-- Is sensitive to vibration and external acceleration.
-
-Combining these measurements allows more reliable tilt estimation than using either sensor independently.
-
-### 2. Kalman Filter – Angle Estimation
-
-A Kalman filter is implemented to estimate the system angle by combining gyroscope and accelerometer measurements.
-
-The state vector is defined as:
-
-$$
-x_k =
-\begin{bmatrix}
-\theta_k \\
-b_k
-\end{bmatrix}
-$$
-
-Where:
-
-- $\theta$: Estimated angle.
-- $b$: Gyroscope bias.
-
-**Prediction**
-
-The gyroscope angular velocity is integrated to predict the next angle:
-
-$$
-\hat{\theta}_{k|k-1} =
-\hat{\theta}_{k-1}
-+
-\Delta t(\omega_k-\hat{b}_{k-1})
-$$
-
-The covariance prediction is:
-
-$$
-P_{k|k-1}=FP_{k-1}F^T+Q
-$$
-
-Where:
-
-$$
-F=
-\begin{bmatrix}
-1 & -\Delta t\\
-0 & 1
-\end{bmatrix}
-$$
-
-**Update**
-
-The accelerometer provides an independent angle measurement:
-
-$$
-K_k=
-\frac{P_{k|k-1}H^T}
-{HP_{k|k-1}H^T+R}
-$$
-
-The estimated state is corrected using:
-
-$$
-\hat{x}_k=
-\hat{x}_{k|k-1}
-+
-K_k(\theta_{acc}-H\hat{x}_{k|k-1})
-$$
-
-This approach combines the responsiveness of the gyroscope with the long-term reference provided by gravity-based accelerometer measurements.
-
-> **Note:** Accelerometer-based correction works for roll and pitch, but not absolute yaw. A magnetometer or another heading reference is required for long-term yaw stabilization.
-
-### 3. Servo Control
-
-The estimated angular position is compared with the desired camera orientation.
-
-$$
-e(t)=\theta_{target}-\theta_{estimated}
-$$
-
-The control algorithm calculates the required correction, which is converted into a PWM signal for the servo motor.
-
-The mechanical system then rotates in the opposite direction to compensate for the drone's movement.
-
-The control architecture is designed to support PID-based stabilization.
-
----
-
-## ⚙️ STM32 Firmware
-
-The firmware is organized into independent C modules to improve readability, maintainability, and reusability.
-
-### Repository Structure
+## Repository Structure
 
 ```text
-Gimbal-Project/
-│
-├── MATLAB/
-│   ├── read_data.m
-│   ├── kalman_filter.m
-│   └── data/
-│
-├── STM32/
-│   ├── Core/
-│   │   ├── Inc/
-│   │   └── Src/
-│   │
-│   ├── Drivers/
-│   │   ├── MPU6050/
-│   │   │   ├── mpu6050.c
-│   │   │   └── mpu6050.h
-│   │   │
-│   │   ├── Kalman/
-│   │   │   ├── kalman_filter.c
-│   │   │   └── kalman_filter.h
-│   │   │
-│   │   └── Servo/
-│   │       ├── servolib.c
-│   │       └── servolib.h
-│   │
-│   └── Gimbal.ioc
-│
-├── Documentation/
-│
+.
+├── firmware/
+│   ├── stm32/          # STM32 HAL project (Keil MDK / CubeMX)
+│   └── esp32-cam/      # ESP32-CAM web server and UART bridge
+├── tools/
+│   └── visualizer/     # Python live gyro plotting prototype
+├── assets/             # Photos, GIFs, diagrams
 └── README.md
 ```
 
-### 🧭 MPU6050 Driver
+> Adjust the folder names above to match your actual repository.
 
-Responsible for:
+## Getting Started
 
-- Initializing the MPU6050 through I2C.
-- Checking the sensor using the WHO_AM_I register.
-- Reading raw gyroscope and accelerometer data.
-- Converting raw measurements into physical units.
-- Performing initial sensor bias calibration.
+1. **Clone the repo**
+   ```bash
+   git clone https://github.com/<your-username>/<repo-name>.git
+   ```
+2. **Flash the STM32** — open the project in Keil MDK (or regenerate with STM32CubeMX), build, and flash via ST-Link.
+3. **Flash the ESP32-CAM** — set your Wi-Fi credentials in the firmware, then upload.
+4. **Wire it up** — MPU6050 → STM32 (I2C), ESP32-CAM ↔ STM32 (UART), servo signal → STM32 PWM pin.
+5. **Power on**, connect to the ESP32-CAM's IP address in your browser, and enable stabilization from the dashboard.
 
-Example usage:
+> Keep the platform still for a moment at startup so the gyroscope bias calibration can complete.
 
-```c
-MPU6050_Init();
+## Development Roadmap
 
-MPU6050_ReadAll(&imu_data);
-```
+### ✅ Phase 1 — Functional Prototype
 
-### 🧮 Kalman Filter Library
+- [x] STM32 and MPU6050 integration
+- [x] Gyroscope calibration
+- [x] Kalman filter implementation
+- [x] PID control architecture
+- [x] Servo PWM control
+- [x] UART-based communication
+- [x] ESP32-CAM integration
+- [x] Wi-Fi connectivity
+- [x] Browser-based monitoring and control
+- [x] Standalone operation
 
-A lightweight C implementation of the Kalman filter.
+### 🚧 Phase 2 — Brushless Gimbal Development
 
-Features:
+Moving beyond servo actuation toward a dedicated brushless gimbal architecture.
 
-- Independent filter instances.
-- Gyroscope bias estimation.
-- Configurable process and measurement noise.
-- Real-time angle estimation.
+- [ ] Brushless torque motor selection and characterization
+- [ ] Motor winding and torque optimization
+- [ ] Encoder integration for rotor position feedback
+- [ ] Motor control architecture
+- [ ] Mechanical frame design and optimization
+- [ ] Improved stabilization performance and reduced weight
+- [ ] Compact, application-oriented gimbal platform
 
-Example usage:
+Preliminary research on brushless motor operation, torque-oriented motor design, winding configurations, and encoder-based position feedback has been completed.
 
-```c
-Kalman_Init(&kf);
+## Project Vision
 
-angle = Kalman_GetAngle(
-    &kf,
-    acc_angle,
-    gyro_rate,
-    dt
-);
-```
+The long-term goal is a compact, lightweight, standalone camera stabilization platform with a custom mechanical structure and dedicated brushless actuation.
 
-### ⚙️ Servo Control Library
+Rather than relying on off-the-shelf gimbal assemblies, this project explores the complete system: embedded firmware, sensor fusion, motor control, and mechanical design.
 
-Responsible for generating PWM signals and controlling servo positioning.
-
-Features:
-
-- Hardware timer-based PWM generation.
-- Angle-to-pulse conversion.
-- Adjustable servo operating limits.
-- Reusable functions for different gimbal axes.
-
-Example usage:
-
-```c
-Servo_Init();
-
-Servo_SetAngle(90.0f);
-```
-
-*Function names are illustrative and may differ from the actual implementation.*
-
----
-
-## 📊 MATLAB Development
-
-MATLAB is used as a development and validation environment before deploying signal-processing algorithms to the STM32.
-
-### Available Scripts
-
-| File | Description |
+| Current stage | Next target |
 |---|---|
-| `read_data.m` | Reads real-time sensor data from STM32 through UART and visualizes measurements. |
-| `kalman_filter.m` | Implements and evaluates the Kalman filter using recorded sensor data. |
-
-### Development Workflow
-
-1. Acquire raw sensor measurements from STM32.
-2. Transfer data to MATLAB through UART.
-3. Visualize gyroscope measurements and analyze sensor noise.
-4. Implement and tune the Kalman filter.
-5. Compare raw and filtered measurements.
-6. Port the validated algorithm to embedded C.
-7. Evaluate the real-time behavior on STM32.
-
-This workflow makes it possible to experiment with filter parameters before deploying the algorithm on resource-constrained hardware.
-
----
-
-## 🔌 Hardware Connections
-
-The following table shows an example peripheral configuration. Update it according to the actual CubeMX configuration.
-
-| Signal | STM32 Pin | Peripheral |
-|---|---|---|
-| MPU6050 SCL | PB6 | I2C1_SCL |
-| MPU6050 SDA | PB7 | I2C1_SDA |
-| Servo PWM | PA0 | TIM2_CH1 |
-| UART TX | PA9 | USART1_TX |
-| UART RX | PA10 | USART1_RX |
-
-**Power considerations:**
-- MPU6050: 3.3V supply (according to the module specifications).
-- Servo: External regulated supply suitable for its voltage and current requirements.
-- Common GND between STM32, IMU and servo power supply.
-
----
-
-## 🛠️ Getting Started
-
-### Prerequisites
-
-- STM32CubeMX
-- Keil µVision
-- STM32 HAL libraries
-- MATLAB (for data acquisition and analysis)
-- STM32F103C8T6 development board
-
-### Setup
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/YOUR_USERNAME/Gimbal-Project.git
-```
-
-2. Open the STM32 project in Keil µVision.
-
-3. Configure the required peripherals using STM32CubeMX:
-   - I2C for MPU6050 communication.
-   - TIM for servo PWM generation.
-   - UART for serial communication.
-
-4. Build and flash the firmware to the STM32.
-
-5. Connect the IMU and servo according to the hardware configuration.
-
-6. Run the MATLAB scripts to acquire and analyze sensor data.
-
----
-
-## 🗺️ Development Roadmap
-
-The project is being developed incrementally.
-
-- [x] STM32 development environment setup.
-- [x] MPU6050 communication over I2C.
-- [x] Raw gyroscope data acquisition.
-- [x] UART communication with MATLAB.
-- [x] Sensor data visualization.
-- [x] Kalman filter implementation and testing in MATLAB.
-- [x] Basic servo PWM control.
-- [x] Modular firmware development.
-- [ ] Embedded Kalman filter integration and validation.
-- [ ] PID controller implementation and tuning.
-- [ ] Single-axis camera stabilization.
-- [ ] Multi-axis attitude estimation and stabilization.
-- [ ] Magnetometer integration for absolute heading estimation.
-- [ ] Look-at / pointing control mode.
-- [ ] Custom PCB design using Altium Designer.
-- [ ] Integration with the quadcopter.
-- [ ] Real-world flight testing.
-
----
-
-## 👨‍💻 Author
-
-**Mahyar**
-
-Electrical Engineering Student  
-Shahid Beheshti University
-
-**Technical Interests**
-- Embedded Systems
-- Digital Electronics
-- Microcontrollers
-- Signal Processing
-- Control Systems
-- Robotics
-
-[GitHub Profile](https://github.com/YOUR_USERNAME)
+| Single-axis wireless servo-based prototype | Custom brushless gimbal architecture |
 
 ---
 
 <div align="center">
 
-### ⭐ Thanks for visiting!
+<sub>Built with ❤️ for learning embedded control, one axis at a time.</sub>
 
-If you find this project interesting, consider giving it a star.
-
-![Footer](https://capsule-render.vercel.app/api?type=waving&color=0:2c5364,100:0f2027&height=110&section=footer)
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2c5364,100:0f2027&height=90&section=footer" alt="footer"/>
 
 </div>
